@@ -2,18 +2,20 @@ import os
 import uuid
 from flask import request, jsonify
 from flask_jwt_extended import jwt_required
-from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash
+from werkzeug.utils import secure_filename
+
 from app import app, db
 from helper.helper import admin_required
+from helper.helper import allowed_file, ALLOWED_EXTENSIONS, MAX_SIZE, to_dict
 from models.user_model import User
-from helper.helper import allowed_file,ALLOWED_EXTENSIONS,MAX_SIZE,to_dict
 
 # ----------------------
 # Config for image upload
 # ----------------------
 UPLOAD_FOLDER = os.path.join(os.getcwd(), 'static', 'assets', 'images', 'users')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 
 @app.get('/api/admin/user')
 @jwt_required()
@@ -22,7 +24,7 @@ def admin_get_users():
     try:
         users = User.query.order_by(User.id.desc()).all()
         if not users:
-            return jsonify({"message": "Users is empty.","data": [],"status": 404}), 404
+            return jsonify({"message": "Users is empty.", "data": [], "status": 404}), 404
         return jsonify({
             "message": "Users fetched successfully.",
             "status": 200,
@@ -30,6 +32,7 @@ def admin_get_users():
         }), 200
     except Exception as e:
         return jsonify({"message": "Something went wrong.", "status": 500, "error": str(e)}), 500
+
 
 @app.get('/api/admin/user/<int:user_id>')
 @jwt_required()
@@ -46,6 +49,7 @@ def admin_get_user(user_id):
         }), 200
     except Exception as e:
         return jsonify({"message": "Something went wrong.", "status": 500, "error": str(e)}), 500
+
 
 @app.post('/api/admin/user')
 @jwt_required()
@@ -107,6 +111,7 @@ def admin_create_user():
             if os.path.exists(full_path):
                 os.remove(full_path)
         return jsonify({"message": "Server error", "error": str(e)}), 500
+
 
 @app.put('/api/admin/user/<int:user_id>')
 @jwt_required()
@@ -173,6 +178,7 @@ def admin_update_user(user_id):
                 os.remove(full_path)
         return jsonify({"message": "Server error", "error": str(e)}), 500
 
+
 @app.delete('/api/admin/user/<int:user_id>')
 @jwt_required()
 @admin_required
@@ -214,5 +220,3 @@ def admin_delete_user(user_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({"message": "Server error", "status": 500, "error": str(e)}), 500
-
-

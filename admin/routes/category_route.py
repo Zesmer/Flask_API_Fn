@@ -1,15 +1,16 @@
 import os
 import uuid
-
+from flask import jsonify, request
 from flask_jwt_extended import jwt_required
 from werkzeug.utils import secure_filename
-from app import app,db
-from flask import jsonify, request
+
+from app import app, db
+from helper.helper import allowed_file, MAX_SIZE, to_dict, admin_or_staff_required
 from models.category_model import Category
-from helper.helper import allowed_file, MAX_SIZE,to_dict,admin_or_staff_required
 
 UPLOAD_FOLDER = os.path.join(os.getcwd(), 'static', 'assets', 'images', 'categories')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 
 @app.get('/api/admin/category')
 @jwt_required()
@@ -18,7 +19,7 @@ def admin_get_categories():
     try:
         categories = Category.query.order_by(Category.id.desc()).all()
         if not categories:
-            return jsonify({"message": "Categories is empty.","data": [], "status": 404}), 404
+            return jsonify({"message": "Categories is empty.", "data": [], "status": 404}), 404
         return jsonify({
             "message": "Categories fetched successfully.",
             "status": 200,
@@ -26,6 +27,7 @@ def admin_get_categories():
         }), 200
     except Exception as e:
         return jsonify({"message": "Something went wrong.", "status": 500, "error": str(e)}), 500
+
 
 @app.get('/api/admin/category/<int:category_id>')
 @jwt_required()
@@ -42,6 +44,7 @@ def admin_get_category(category_id):
         }), 200
     except Exception as e:
         return jsonify({"message": "Something went wrong.", "status": 500, "error": str(e)}), 500
+
 
 @app.post('/api/admin/category')
 @jwt_required()
@@ -107,6 +110,7 @@ def admin_create_category():
                 os.remove(full_path)
         return jsonify({"message": "Something went wrong.", "status": 500, "error": str(e)}), 500
 
+
 @app.put('/api/admin/category/<int:category_id>')
 @jwt_required()
 @admin_or_staff_required
@@ -167,6 +171,7 @@ def admin_update_category(category_id):
             if os.path.exists(full_path):
                 os.remove(full_path)
         return jsonify({"message": "Something went wrong.", "status": 500, "error": str(e)}), 500
+
 
 @app.delete('/api/admin/category/<int:category_id>')
 @jwt_required()

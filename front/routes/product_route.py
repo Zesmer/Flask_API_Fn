@@ -1,7 +1,9 @@
 from flask import jsonify
+
 from app import app
-from models import Product, Category
 from helper.helper import to_dict
+from models import Product, Category
+
 
 @app.get('/api/front/product')
 def front_get_products():
@@ -25,6 +27,7 @@ def front_get_products():
             "status": 500,
         }), 500
 
+
 @app.get('/api/front/product/<int:id>')
 def front_get_product(id):
     try:
@@ -45,6 +48,7 @@ def front_get_product(id):
             "error": str(e),
             "status": 500,
         }), 500
+
 
 @app.get('/api/front/product/category/<int:category_id>')
 def front_get_products_by_category(category_id):

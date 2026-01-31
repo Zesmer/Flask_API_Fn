@@ -1,6 +1,7 @@
 # models/cart_item.py
 from app import db
 
+
 class CartItem(db.Model):
     __tablename__ = 'cart_items'
 

@@ -1,21 +1,17 @@
+from flask import request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt
 from werkzeug.security import check_password_hash
-from front.routes import blacklist
+
+from app import app, jwt, blacklist
 from helper.helper import to_dict
-from app import app, jwt
-from flask import request, jsonify
 from models import User
 
-blacklist = set()
-@jwt.token_in_blocklist_loader
-def check_if_token_in_blacklist(jwt_header, jwt_payload):
-    return jwt_payload["jti"] in blacklist
 
 @app.post('/api/admin/auth/login')
 def admin_login():
     try:
         data = request.get_json() or request.form or {}
-        if not data :
+        if not data:
             return jsonify({"message": "No data provided."}), 400
 
         email = data.get('email')
@@ -55,6 +51,7 @@ def admin_login():
             "status": 500,
             "error": str(e)
         }), 500
+
 
 @app.post('/api/admin/auth/logout')
 @jwt_required()

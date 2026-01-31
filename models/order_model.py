@@ -1,6 +1,8 @@
 # models/order.py
-from app import db
 from datetime import datetime
+
+from app import db
+
 
 class Order(db.Model):
     __tablename__ = 'orders'
@@ -9,7 +11,7 @@ class Order(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     total_price = db.Column(db.Float, nullable=False, index=True)
     status = db.Column(
-        db.Enum('pending','completed', 'cancelled'),
+        db.Enum('pending', 'completed', 'cancelled'),
         default='pending', index=True
     )
     created_at = db.Column(db.DateTime, default=datetime.now(), index=True)

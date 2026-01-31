@@ -1,5 +1,8 @@
+from datetime import datetime
+
 from app import db
-from datetime import  datetime
+
+
 class PasswordReset(db.Model):
     __tablename__ = "password_resets"
 

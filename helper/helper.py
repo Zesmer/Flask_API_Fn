@@ -1,8 +1,10 @@
-from functools import wraps
-from flask_jwt_extended import jwt_required, get_jwt
 from flask import jsonify
+from flask_jwt_extended import jwt_required, get_jwt
+from functools import wraps
+
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 MAX_SIZE = 2 * 1024 * 1024
+
 
 def to_dict(data):
     if isinstance(data, list):
@@ -15,8 +17,10 @@ def to_dict(data):
         if c.name != 'password'
     }
 
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 def admin_or_staff_required(fn):
     @wraps(fn)
@@ -35,6 +39,7 @@ def admin_or_staff_required(fn):
 
     return wrapper
 
+
 def admin_required(fn):
     @wraps(fn)
     @jwt_required()
@@ -52,4 +57,3 @@ def admin_required(fn):
         return fn(*args, **kwargs)
 
     return wrapper
-

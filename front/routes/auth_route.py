@@ -1,20 +1,17 @@
 import os
 import uuid
-from werkzeug.utils import secure_filename
-from app import  app, db, jwt
 from flask import request, jsonify
-from models import User, PasswordReset
-from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt
+from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
+
+from app import app, db, jwt, blacklist
 from helper.helper import allowed_file, to_dict, MAX_SIZE, ALLOWED_EXTENSIONS
+from models import User, PasswordReset
 
 UPLOAD_FOLDER = os.path.join(os.getcwd(), 'static', 'assets', 'images', 'users')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-blacklist = set()
-@jwt.token_in_blocklist_loader
-def check_if_token_in_blacklist(jwt_header, jwt_payload):
-    return jwt_payload["jti"] in blacklist
 
 @app.post('/api/front/auth/register')
 def front_register():
@@ -79,11 +76,12 @@ def front_register():
             "status": 500
         }), 500
 
+
 @app.post('/api/front/auth/login')
 def front_login():
     try:
         data = request.get_json() or request.form or {}
-        if not data :
+        if not data:
             return jsonify({"message": "No data provided."}), 400
 
         email = data.get('email')
@@ -123,6 +121,7 @@ def front_login():
             "error": str(e)
         }), 500
 
+
 @app.post('/api/front/auth/logout')
 @jwt_required()
 def logout():
@@ -139,6 +138,7 @@ def logout():
             "status": 500,
             "error": str(e)
         }), 500
+
 
 @app.post("/api/front/auth/request-reset-password")
 def request_reset_password():
@@ -176,6 +176,7 @@ def request_reset_password():
         db.session.rollback()
         return jsonify({"message": "Something went wrong", "error": str(e), "status": 500}), 500
 
+
 @app.post("/api/front/auth/reset-password")
 def reset_password():
     try:
@@ -184,9 +185,9 @@ def reset_password():
         new_password = data.get("new_password")
 
         if not token:
-            return jsonify({"message": "Token is required."}),400
+            return jsonify({"message": "Token is required."}), 400
         if not new_password:
-            return jsonify({"message": "New Password is required."}),400
+            return jsonify({"message": "New Password is required."}), 400
 
         # Find the password reset record by token
         reset_record = PasswordReset.query.filter_by(token=token).first()

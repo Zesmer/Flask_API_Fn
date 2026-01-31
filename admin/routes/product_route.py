@@ -3,16 +3,18 @@ import uuid
 from flask import Flask, request, jsonify
 from flask_jwt_extended import jwt_required
 from werkzeug.utils import secure_filename
-from models.category_model import Category
+
 from app import app, db
+from helper.helper import to_dict, allowed_file, MAX_SIZE, admin_or_staff_required
+from models.category_model import Category
 from models.product_model import Product
-from helper.helper import to_dict,allowed_file,MAX_SIZE,admin_or_staff_required
 
 # ----------------------
 # Config for image upload
 # ----------------------
 UPLOAD_FOLDER = os.path.join(os.getcwd(), 'static', 'assets', 'images', 'products')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
 
 @app.get('/api/admin/product')
 @jwt_required()
@@ -38,6 +40,7 @@ def admin_get_products():
             "status": 500,
         }), 500
 
+
 @app.get('/api/admin/product/<int:id>')
 @jwt_required()
 @admin_or_staff_required
@@ -60,6 +63,7 @@ def admin_get_product(id):
             "error": str(e),
             "status": 500,
         }), 500
+
 
 @app.get('/api/admin/product/category/<int:category_id>')
 @jwt_required()
@@ -90,6 +94,7 @@ def admin_get_products_by_category(category_id):
             "error": str(e),
             "status": 500,
         }), 500
+
 
 @app.post('/api/admin/product')
 @jwt_required()
@@ -196,6 +201,7 @@ def admin_create_product():
             "status": 500,
         }), 500
 
+
 @app.get('/api/admin/product/search')
 @jwt_required()
 @admin_or_staff_required
@@ -211,8 +217,8 @@ def admin_search_products():
 
         # Filter products by name (case-insensitive)
         products = Product.query.filter(Product.product_name.ilike(f"%{query}%")) \
-                                .order_by(Product.id.desc()) \
-                                .all()
+            .order_by(Product.id.desc()) \
+            .all()
 
         return jsonify({
             "message": "Products retrieved successfully" if products else "No products found matching the query",
@@ -226,6 +232,7 @@ def admin_search_products():
             "error": str(e),
             "status": 500,
         }), 500
+
 
 @app.put('/api/admin/product/<int:product_id>')
 @jwt_required()
@@ -256,7 +263,8 @@ def admin_update_product(product_id):
         # Update product name
         # ---------------------
         if data.get('product_name'):
-            existing = Product.query.filter(Product.product_name == data['product_name'], Product.id != product_id).first()
+            existing = Product.query.filter(Product.product_name == data['product_name'],
+                                            Product.id != product_id).first()
             if existing:
                 return jsonify({"message": "Product name already exists", "status": 409}), 409
             product.product_name = data['product_name']
@@ -325,6 +333,7 @@ def admin_update_product(product_id):
                 os.remove(full_path)
         return jsonify({"message": "Error updating product", "error": str(e), "status": 500}), 500
 
+
 @app.delete('/api/admin/product/<int:id>')
 @jwt_required()
 @admin_or_staff_required
@@ -369,4 +378,3 @@ def admin_delete_product(id):
             "error": str(e),
             "status": 500,
         }), 500
-

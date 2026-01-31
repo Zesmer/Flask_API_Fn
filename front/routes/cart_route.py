@@ -1,10 +1,11 @@
+from flask import request, jsonify
 from flask_jwt_extended import jwt_required
 
-from app import app,db
-from flask import request, jsonify
+from app import app, db
 from models import Product, Order, OrderItem, User
-from models.cart_model import Cart
 from models.cart_item_model import CartItem
+from models.cart_model import Cart
+
 
 def cart_to_dict(cart):
     return {
@@ -20,6 +21,7 @@ def cart_to_dict(cart):
             } for item in cart.items
         ]
     }
+
 
 @app.get('/api/front/cart/user/<int:user_id>')
 @jwt_required()
@@ -41,12 +43,13 @@ def get_cart_by_user(user_id):
     except Exception as e:
         return jsonify({"message": "Something went wrong", "status": 500, "error": str(e)}), 500
 
+
 @app.get('/api/front/get-tracking/<int:user_id>')
 @jwt_required()
 def get_orders_by_user(user_id):
     try:
-        orders = Order.query.filter_by(user_id=user_id)\
-            .order_by(Order.created_at.desc())\
+        orders = Order.query.filter_by(user_id=user_id) \
+            .order_by(Order.created_at.desc()) \
             .all()
 
         if not orders:
@@ -92,6 +95,7 @@ def get_orders_by_user(user_id):
             "error": str(e)
         }), 500
 
+
 @app.post('/api/front/cart/add')
 @jwt_required()
 def add_to_cart():
@@ -101,7 +105,7 @@ def add_to_cart():
         product_id = data.get('product_id')
         quantity = data.get('quantity', 1)
 
-        if not user_id :
+        if not user_id:
             return jsonify({"message": "User is required", "status": 400}), 400
 
         if not product_id:
@@ -147,6 +151,7 @@ def add_to_cart():
         db.session.rollback()
         return jsonify({"message": "Error adding to cart", "status": 500, "error": str(e)}), 500
 
+
 @app.put('/api/front/cart/update')
 @jwt_required()
 def update_cart_item():
@@ -156,7 +161,7 @@ def update_cart_item():
         product_id = data.get('product_id')
         change = data.get('change')
 
-        if not user_id :
+        if not user_id:
             return jsonify({"message": "User is required", "status": 400}), 400
 
         if not product_id:
@@ -191,6 +196,7 @@ def update_cart_item():
         db.session.rollback()
         return jsonify({"message": "Error updating cart", "status": 500, "error": str(e)}), 500
 
+
 @app.delete('/api/front/cart/remove')
 @jwt_required()
 def remove_cart_item():
@@ -200,7 +206,7 @@ def remove_cart_item():
         user_id = data.get('user_id')
         product_id = data.get('product_id')
 
-        if not user_id :
+        if not user_id:
             return jsonify({"message": "User is required", "status": 400}), 400
 
         if not product_id:
@@ -226,6 +232,7 @@ def remove_cart_item():
         db.session.rollback()
         return jsonify({"message": "Error removing item", "status": 500, "error": str(e)}), 500
 
+
 @app.delete('/api/front/cart/clear/<int:user_id>')
 @jwt_required()
 def clear_cart(user_id):
@@ -247,6 +254,7 @@ def clear_cart(user_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({"message": "Error clearing cart", "status": 500, "error": str(e)}), 500
+
 
 @app.post('/api/front/cart/checkout')
 @jwt_required()
@@ -337,13 +345,3 @@ def checkout_cart():
             "status": 500,
             "error": str(e)
         }), 500
-
-
-
-
-
-
-
-
-
-
